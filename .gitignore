@@ -1,0 +1,15 @@
+data/
+prepared/
+__pycache__/
+.venv/
+.cache/
+*.ps1
+.venv-download/
+.tmp/
+*.txt
+*.md
+*.gs
+/*.py
+/*.html
+/презентация и отчёт/
+/test/legacy/
