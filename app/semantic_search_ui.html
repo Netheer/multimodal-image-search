@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ателье — поиск изображений</title>
+<style>
+[hidden]{display:none!important}
+:root{--ink:#24352e;--muted:#6d766d;--line:#dcded3;--paper:#f8f7f2;--white:#fffefa;--green:#365e49;--tint:#e7eee6;--gold:#ab8558}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 4vw;border-bottom:1px solid var(--line);background:var(--white)}
+.brand{display:flex;align-items:center;gap:14px}.mark{width:37px;height:37px;border:1px solid var(--green);display:grid;place-items:center;transform:rotate(-5deg);font:26px Georgia,serif}.brand h1{font:30px/1 Georgia,serif;margin:0}.subtitle{font-size:12px;color:var(--muted);margin-top:5px}.status{color:var(--muted);text-align:right;font-size:12px}.status strong{display:block;color:var(--green);font-size:14px}
+main{max-width:1750px;margin:auto;display:grid;grid-template-columns:330px minmax(0,1fr);gap:30px;padding:28px 4vw 50px}
+aside{align-self:start;background:var(--white);border:1px solid var(--line);padding:22px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;border-radius:4px}
+h2{font:25px Georgia,serif;margin:0 0 15px}h3{font-size:14px;margin:0 0 10px}.section{border-bottom:1px solid var(--line);margin-bottom:18px;padding-bottom:18px}label{display:block;font-weight:600;margin:0 0 5px}select,textarea,input[type=number]{background:var(--paper);border:1px solid var(--line);border-radius:4px;color:var(--ink);width:100%;padding:10px;font:inherit}textarea{resize:vertical;min-height:84px}select:focus,textarea:focus,button:focus-visible,input:focus-visible{outline:2px solid #6f9a82;outline-offset:2px}.hint{font-size:12px;color:var(--muted);margin:7px 0 0}
+.drop{margin-top:13px;border:1px dashed #a3ad9c;border-radius:4px;background:var(--paper);text-align:center;min-height:86px;padding:12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}.drop.drag{background:var(--tint)}.drop img{max-width:100%;max-height:150px;object-fit:contain}.drop strong{font-size:13px}.drop input{display:none}.clear{display:none;margin-top:8px}.ghost{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:4px;padding:7px 10px;cursor:pointer;font:inherit}
+.slider{margin:13px 0}.slider label{display:flex;justify-content:space-between;gap:10px;font-size:13px}.slider output{font-variant-numeric:tabular-nums;color:var(--green)}input[type=range]{width:100%;margin:0;accent-color:var(--green)}input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+.palette-toggle{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400;margin:8px 0}.palette{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.palette input{border:0;background:none;width:38px;height:34px;padding:0;cursor:pointer}.palette button{padding:4px 8px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{border:0;border-radius:4px;background:var(--green);color:white;display:block;width:100%;padding:13px;font:600 14px system-ui;cursor:pointer}.primary:hover{background:#244a37}.primary:disabled{opacity:.55;cursor:wait}.error{display:none;border:1px solid #d5aaa2;color:#8f4036;background:#fff2ef;padding:10px;margin:12px 0;font-size:13px;overflow-wrap:anywhere}
+.results-head{display:flex;justify-content:space-between;align-items:end;gap:18px;border-bottom:1px solid var(--line);padding:0 0 17px;margin-bottom:20px}.results-head h2{font-size:33px;margin:0}.results-head p{margin:5px 0 0;color:var(--muted)}.count{width:100px;flex-shrink:0}.empty{min-height:390px;display:grid;place-items:center;text-align:center;border:1px dashed var(--line);background:var(--white);padding:40px}.empty .symbol{font:64px Georgia,serif;color:#849586}.empty h3{font:24px Georgia,serif;margin:14px 0 7px}.empty p{color:var(--muted);max-width:385px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}.card{background:var(--white);border:1px solid var(--line);border-radius:4px;overflow:hidden}.frame{aspect-ratio:4/3;background:#e8e7e0;display:grid;place-items:center;overflow:hidden}.frame img{width:100%;height:100%;object-fit:contain}.frame span{font-size:12px;color:var(--muted);padding:10px}.info{padding:12px}.name{display:flex;align-items:center;justify-content:space-between;gap:8px}.name b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.score{color:var(--green);font-weight:700;font-variant-numeric:tabular-nums;font-size:16px}.meta{color:var(--muted);font-size:11px;margin:3px 0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.metric{display:grid;grid-template-columns:70px 1fr 36px;gap:5px;align-items:center;font-size:11px;margin:4px 0}.bar{height:5px;background:#e5e8e0;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#789782;border-radius:3px}.metric.color .bar i{background:var(--gold)}.metric.emotion .bar i{background:#9e87b1}.metric span:last-child{text-align:right;font-variant-numeric:tabular-nums}.raw{font-size:10px;color:var(--muted);margin-top:8px}.loading{animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.5}}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:20px}aside{position:static;max-height:none}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}header{padding:18px 20px}.results-head h2{font-size:26px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark" aria-hidden="true">А</div><div><h1>Ателье</h1><div class="subtitle">Поиск по живописи и фотографии</div></div></div><div class="status" id="status">Подключение к индексу…</div></header>
+<main>
+<aside>
+<h2>Параметры поиска</h2>
+<form id="form">
+<div class="section">
+<label for="model">Модель</label><select id="model" disabled></select><p class="hint" id="modelHint"></p>
+</div>
+<div class="section">
+<h3>Запрос</h3><label for="text">Описание на английском</label><textarea id="text" maxlength="1024" placeholder="A misty landscape with a river and warm morning light"></textarea>
+<label class="drop" id="drop" for="file"><input id="file" type="file" accept="image/*"><img id="preview" alt="Загруженное изображение" hidden><strong id="dropText">Выбрать или перетащить изображение</strong><span class="hint">До 25 МиБ</span></label>
+<button type="button" class="ghost clear" id="clear">Удалить изображение</button>
+<p class="hint" id="queryHint">Можно использовать описание, изображение или оба сразу.</p>
+</div>
+<div class="section">
+<h3>Вес признаков</h3>
+<div class="slider"><label for="visual">Визуально-смысловой <output id="visualOut">100</output></label><input id="visual" type="range" min="0" max="100" value="100"></div>
+<div class="slider"><label for="color">Цветовая гамма <output id="colorOut">0</output></label><input id="color" type="range" min="0" max="100" value="0" disabled></div>
+<label class="palette-toggle"><input type="checkbox" id="usePalette" disabled> Задать цвета вручную</label>
+<div class="palette" id="palette" hidden><button type="button" class="ghost" id="addColor">+ цвет</button><button type="button" class="ghost" id="removeColor">−</button></div>
+<p class="hint" id="colorHint">Добавьте изображение или палитру.</p>
+<div class="slider"><label for="emotion">Эмоциональный <output id="emotionOut">0</output></label><input id="emotion" type="range" min="0" max="100" value="0" disabled></div>
+<select id="emotionLabel" aria-label="Целевая эмоция" disabled><option value="">Эмоция изображения</option></select>
+<p class="hint" id="emotionHint">Голова ArtEmis пока не обучена.</p>
+<p class="hint">Ненулевые веса нормируются до суммы 1.</p>
+</div>
+<div class="section">
+<h3>Фильтры</h3>
+<label for="source">Источник</label><select id="source"><option value="">Все источники</option></select>
+<label for="kind" style="margin-top:10px">Тип изображения</label><select id="kind"><option value="">Все типы</option></select>
+</div>
+<button type="submit" class="primary" id="submit" disabled>Найти изображения</button>
+<div class="error" id="error" role="alert"></div>
+</form>
+</aside>
+<section aria-live="polite">
+<div class="results-head"><div><h2>Галерея результатов</h2><p id="resultMeta">Настройте запрос и запустите поиск.</p></div><div class="count"><label for="count">Результатов</label><select id="count"><option>12</option><option selected>24</option><option>48</option><option>96</option></select></div></div>
+<div id="empty" class="empty"><div><div class="symbol" aria-hidden="true">◇</div><h3 id="emptyTitle">Начните с образа</h3><p id="emptyText">Опишите сцену, загрузите картину или выберите палитру. Здесь появятся ближайшие изображения из коллекции.</p></div></div>
+<div class="grid" id="results"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let status=null, encoded=null, previewURL=null, busy=false;
+const labels={siglip2:'SigLIP 2',qwen:'Qwen3-VL Embedding',mobileclip2:'MobileCLIP 2'};
+const metrics={visual:'Смысл',color:'Гамма',emotion:'Эмоция'};
+const number=n=>Number(n).toLocaleString('ru-RU');
+function option(select,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o)}
+function error(message=''){$('error').textContent=message;$('error').style.display=message?'block':'none'}
+function refresh(){
+ if(!status)return;
+ const model=status.models[$('model').value];
+ $('modelHint').textContent=model.repo+' · '+model.dimension+' измерений';
+ $('queryHint').textContent=$('model').value==='qwen'?'Текст + изображение: совместный мультимодальный запрос.':'Текст + изображение: нормированная сумма двух эмбеддингов.';
+ $('usePalette').disabled=!status.color;
+ $('palette').hidden=!$('usePalette').checked;
+ $('color').disabled=!status.color||(!encoded&&!$('usePalette').checked);
+ $('colorHint').textContent=status.color?($('usePalette').checked?'Цвета имеют равную долю в палитре.':encoded?'Гамма исходного изображения (CIELAB).':'Добавьте изображение или палитру.'):'Цветовой индекс не найден.';
+ $('emotionLabel').disabled=!model.emotion;
+ $('emotion').disabled=!model.emotion||(!encoded&&!$('emotionLabel').value);
+ $('emotionHint').textContent=model.emotion?'Распределение эмоций ArtEmis.':'Голова ArtEmis ещё не обучена или не проиндексирована.';
+ $('visual').disabled=!encoded&&!$('text').value.trim();
+ for(const key of ['visual','color','emotion']){$(key+'Out').textContent=$(key).disabled?'—':$(key).value}
+ $('submit').disabled=busy||!status;
+}
+function addColor(value){const box=document.createElement('input');box.type='color';box.value=value;box.setAttribute('aria-label','Цвет палитры');$('palette').insertBefore(box,$('addColor'))}
+addColor('#627a60');addColor('#c7ab7b');addColor('#8e989e');
+$('addColor').onclick=()=>{if($('palette').querySelectorAll('input').length<8)addColor('#b79065')};
+$('removeColor').onclick=()=>{const colors=$('palette').querySelectorAll('input');if(colors.length>1)colors[colors.length-1].remove()};
+for(const id of ['model','text','visual','color','emotion','usePalette','emotionLabel'])$(id).addEventListener('input',refresh);
+function setFile(file){
+ if(!file)return;
+ if(file.size>25*1024*1024){error('Файл превышает 25 МиБ.');return}
+ busy=true;refresh();error();
+ const reader=new FileReader();
+ reader.onload=()=>{encoded=String(reader.result).split(',')[1];if(previewURL)URL.revokeObjectURL(previewURL);previewURL=URL.createObjectURL(file);$('preview').src=previewURL;$('preview').hidden=false;$('dropText').textContent=file.name;$('clear').style.display='inline-block';busy=false;refresh()};
+ reader.onerror=()=>{busy=false;error('Не удалось прочитать файл.');refresh()};reader.readAsDataURL(file);
+}
+$('file').onchange=e=>setFile(e.target.files[0]);
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};
+$('drop').ondragleave=()=>$('drop').classList.remove('drag');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');setFile(e.dataTransfer.files[0])};
+$('clear').onclick=()=>{encoded=null;if(previewURL)URL.revokeObjectURL(previewURL);previewURL=null;$('file').value='';$('preview').hidden=true;$('preview').removeAttribute('src');$('dropText').textContent='Выбрать или перетащить изображение';$('clear').style.display='none';refresh()};
+function element(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e}
+function card(item){
+ const node=element('article','card'),frame=element('div','frame'),img=element('img');img.src=item.image_url;img.loading='lazy';img.alt=item.image_id;img.onerror=()=>frame.replaceChildren(element('span','','Изображение недоступно'));frame.append(img);
+ const info=element('div','info'),name=element('div','name');name.append(element('b','',item.image_id),element('span','score',Math.round(item.score*100)+'%'));
+ info.append(name,element('p','meta',[item.source,item.image_type].filter(Boolean).join(' · ')));
+ for(const [k,v] of Object.entries(item.scores)){const row=element('div','metric '+k),bar=element('div','bar'),fill=element('i');fill.style.width=Math.max(0,Math.min(100,v*100))+'%';bar.append(fill);row.append(element('span','',metrics[k]),bar,element('span','',Math.round(v*100)+'%'));info.append(row)}
+ const raw=[];if(item.cosine!==null)raw.push('cos '+item.cosine.toFixed(3));if(item.wasserstein!==null)raw.push('W '+item.wasserstein.toFixed(2));if(raw.length)info.append(element('div','raw',raw.join(' · ')));
+ node.append(frame,info);return node
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;error();
+ const weights={};for(const k of Object.keys(metrics))weights[k]=$(k).disabled?0:Number($(k).value);
+ if(!Object.values(weights).some(v=>v>0)){error('Укажите запрос и хотя бы один ненулевой доступный вес.');return}
+ const payload={model:$('model').value,text:$('text').value,image:encoded,weights,source:$('source').value,image_type:$('kind').value,count:Number($('count').value),emotion:$('emotionLabel').value,palette:$('usePalette').checked?Array.from($('palette').querySelectorAll('input'),e=>e.value):null};
+ busy=true;refresh();$('submit').textContent='Идёт поиск…';$('resultMeta').classList.add('loading');$('resultMeta').textContent='Кодирование запроса и поиск кандидатов…';
+ try{const res=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),data=await res.json();if(!res.ok)throw Error(data.error||'Ошибка поиска');
+ $('results').replaceChildren(...data.results.map(card));$('empty').style.display=data.results.length?'none':'grid';$('emptyTitle').textContent='Ничего не найдено';$('emptyText').textContent='Попробуйте изменить фильтры или параметры запроса.';
+ const w=Object.entries(data.weights).map(([k,v])=>metrics[k]+' '+Math.round(v*100)+'%').join(' · ');
+ $('resultMeta').textContent=number(data.count)+' из '+number(data.eligible)+' · '+number(data.candidates)+' кандидатов · '+data.seconds.toFixed(2)+' с · '+w;
+ }catch(err){error(err.message);$('resultMeta').textContent='Последний запрос не завершён.'}finally{busy=false;refresh();$('submit').textContent='Найти изображения';$('resultMeta').classList.remove('loading')}
+};
+async function init(){try{const r=await fetch('/api/status');if(!r.ok)throw Error('Backend недоступен');status=await r.json();for(const k of Object.keys(status.models))option($('model'),k,labels[k]||k);$('model').disabled=false;
+ for(const v of status.filters.source)option($('source'),v,v);for(const v of status.filters.image_type)option($('kind'),v,v);for(const v of status.emotions)option($('emotionLabel'),v,v);
+ $('status').replaceChildren(element('strong','',number(status.indexed)+' изображений'),element('span','',status.index.includes('pilot')?'Пилотный индекс':status.complete?'Полный индекс':'Снимок неполного индекса'));refresh()
+ }catch(err){$('status').textContent='Индекс недоступен';error(err.message)}}
+init();
+</script>
+</body>
+</html>
