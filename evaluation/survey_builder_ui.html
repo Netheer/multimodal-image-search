@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ателье — конструктор эксперимента</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}
+:root{--ink:#24352e;--muted:#69766d;--paper:#f5f4ed;--white:#fffefa;--line:#d6dbd0;--accent:#375e49;--tint:#e7eee6;--warn:#9d5a39}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,sans-serif}
+header{background:var(--white);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:20px 3vw;gap:12px}
+header h1{font:29px Georgia,serif;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:24px;padding:24px 3vw;max-width:1800px;margin:auto}
+section,aside{min-width:0}h2{font:24px Georgia,serif;margin:0 0 14px}h3{font-size:14px;margin:12px 0 6px}
+.panel{background:var(--white);border:1px solid var(--line);padding:16px;border-radius:4px;margin-bottom:16px}
+.sidebar{position:sticky;top:15px;max-height:calc(100vh - 30px);overflow:auto;align-self:start}
+label{display:block;font-weight:600;font-size:12px;margin:0 0 4px}input:not([type=checkbox]),select,textarea{width:100%;font:inherit;color:var(--ink);padding:9px;border:1px solid var(--line);background:var(--paper);border-radius:4px}
+textarea{resize:vertical;min-height:78px}button{border:1px solid var(--line);border-radius:4px;padding:8px 11px;background:var(--white);color:var(--ink);cursor:pointer;font:600 12px system-ui}
+button:hover{background:var(--tint)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);border-color:var(--accent);color:white}.primary:hover{background:#244a37}.wide{width:100%}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.searchline{display:flex;gap:8px;align-items:center;margin-bottom:12px}.searchline input{flex:1}
+.hint{color:var(--muted);font-size:12px;margin:6px 0 0}.notice{font-size:12px;color:var(--warn);padding:8px 0}.check{margin-top:10px;display:flex;align-items:center;gap:7px;font-weight:400}.error{display:none;margin:8px 0;padding:10px;background:#fff0eb;border:1px solid #dfb4a1;color:#8f4036;overflow-wrap:anywhere}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}.toolbar p{color:var(--muted);margin:0;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:4px;overflow:hidden}.card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.frame{background:#e8e7df;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}.frame img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}.frame span{font-size:12px;color:var(--muted)}
+.body{padding:9px}.title{font-weight:600;font-size:12px;line-height:1.35;min-height:33px;max-height:35px;overflow:hidden}.meta{font-size:11px;color:var(--muted);margin:5px 0;overflow-wrap:anywhere}.match{font-size:11px;min-height:28px;max-height:42px;overflow:hidden}.rights{font-size:10px;color:var(--muted);margin:4px 0}.rights a{color:var(--accent)}
+.actions{display:flex;gap:5px;margin-top:8px}.actions button{flex:1;padding:6px 3px;font-size:11px}
+.section{padding:12px 0;border-bottom:1px solid var(--line)}.section:first-child{padding-top:0}.section:last-child{border:0}.section label:not(:first-child){margin-top:9px}
+.selected-list{display:flex;flex-direction:column;gap:7px}.selected-item{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:6px}
+.selected-item img{width:56px;height:48px;object-fit:contain;background:#e8e7df}.selected-item .info{flex:1;min-width:0;font-size:11px;overflow-wrap:anywhere}.selected-item button{padding:4px 7px}.reference{background:var(--tint)}.tag{font-weight:700;color:var(--accent)}
+.question{border-bottom:1px solid var(--line);padding:10px 0}.question:last-child{border:0}.question p{font-size:12px;margin:3px 0}.question-title{display:flex;gap:10px;align-items:start;justify-content:space-between}.question-title button{padding:3px 7px}.qimgs{display:flex;gap:5px;margin:6px 0}.qimgs img{height:44px;width:50px;object-fit:contain;background:var(--paper)}
+.empty{background:var(--white);border:1px dashed var(--line);padding:50px 20px;text-align:center;color:var(--muted)}
+dialog{max-width:min(1000px,95vw);max-height:95vh;border:1px solid var(--line);border-radius:6px;background:var(--white);padding:12px}dialog img{max-width:85vw;max-height:78vh;display:block;margin:auto;object-fit:contain}dialog::backdrop{background:#0008}
+@media(max-width:850px){.wrap{grid-template-columns:1fr;padding:16px}.sidebar{position:static;max-height:none}.fields{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+</style>
+</head>
+<body>
+<header><div><h1>Конструктор эксперимента</h1><p>Ателье · отбор заданий без использования моделей</p></div><div id="draftCount">Загрузка…</div></header>
+<div class="wrap">
+<section>
+<div class="panel">
+<h2>Поиск изображений</h2>
+<form id="searchForm">
+<label for="q">Тема на английском</label><div class="searchline"><input id="q" value="forest" maxlength="150" required placeholder="forest, portrait, sunset"><button class="primary" type="submit" id="searchBtn">Найти</button></div>
+<div class="fields">
+<div><label for="mode">Поиск по</label><select id="mode"><option value="sentence" selected>Описанию сцены (полнотекстовый)</option><option value="title">Название / имя файла</option><option value="label">Метки объектов и музейные теги</option><option value="caption">Точное совпадение подписи</option></select></div>
+<div><label for="source">Датасет</label><select id="source"><option value="">Все источники</option><option value="met">Met</option><option value="cleveland">Cleveland</option><option value="nga">NGA</option><option value="paris_musees">Paris Musées</option><option value="wikiart">WikiArt</option><option value="coco2017">COCO</option><option value="openimages_v7">Open Images</option></select></div>
+<div><label for="kind">Тип</label><select id="kind"><option value="">Все типы</option><option value="painting">Живопись</option><option value="photo">Фотографии</option><option value="graphic">Графика</option></select></div></div>
+<label class="check"><input type="checkbox" id="pd"> Только с отметкой CC0 / Public Domain</label>
+<label class="check" id="relaxedWrap"><input type="checkbox" id="relaxed"> Искать по части слов, если точных совпадений мало</label>
+<p class="hint">Поиск по описанию ранжирует подписи COCO/ArtEmis и названия с тегами музейных коллекций и WikiArt по ключевым словам. Для Open Images используйте метки объектов. Фильтр лицензий ориентировочный.</p>
+</form><div class="error" id="searchError"></div>
+</div>
+<div class="toolbar"><p id="resultsLabel">Выберите тему и начните поиск.</p><div><button id="prev" disabled>Назад</button> <button id="next" disabled>Далее</button></div></div>
+<div class="empty" id="empty">Выбранные изображения можно назначить эталоном или вариантом ответа.</div>
+<div class="grid" id="results"></div>
+</section>
+<aside class="sidebar">
+<div class="panel">
+<h2>Новое задание</h2>
+<div class="section"><label for="type">Критерий</label><select id="type"><option value="visual">Визуальное сходство</option><option value="text">Соответствие тексту</option><option value="color">Цветовое сходство</option><option value="emotion">Эмоциональное сходство</option><option value="multimodal">Изображение и текст</option><option value="cross_domain">Фото ↔ живопись и графика</option></select>
+<label for="prompt">Вопрос участнику</label><textarea id="prompt" maxlength="1000"></textarea>
+<div id="textField" hidden><label for="queryText">Текст запроса (английский)</label><textarea id="queryText" maxlength="1024" placeholder="A painting of a misty forest"></textarea><p class="hint">Этот текст будет подаваться и моделям. Формулировка вопроса может быть на русском.</p></div>
+<p class="notice" id="criterionHint"></p></div>
+<div class="section"><h3 id="refTitle">Эталонное изображение</h3><div id="reference" class="selected-list"><p class="hint">Нажмите «Эталон» на карточке.</p></div><h3>Варианты ответа <span id="optionCount">0/4</span></h3><div id="options" class="selected-list"></div><p class="hint">От 2 до 4 вариантов. Перемешивание при опросе будет выполнено отдельно.</p></div>
+<button id="save" class="primary wide">Сохранить вопрос</button><button id="clear" class="wide" style="margin-top:6px">Очистить текущий выбор</button>
+<div class="error" id="editError"></div>
+</div>
+<div class="panel">
+<h2>Черновик опроса</h2><p class="hint">Сохранённые вопросы переживают перезапуск сервера.</p><div id="questions"></div>
+<button class="primary wide" id="freeze" disabled style="margin-top:10px">Зафиксировать набор вопросов</button><p class="hint" id="freezeMessage">Сохранит отдельный JSON с SHA-256, не меняя черновик.</p>
+</div>
+</aside>
+</div>
+<dialog id="zoom"><button id="closeZoom" style="float:right">Закрыть</button><img id="zoomImage" alt="Увеличенное изображение"></dialog>
+<script>
+const $=id=>document.getElementById(id);
+let reference=null, options=[], questions=[], matches=[], searchParams=null, nextOffset=null, offset=0, busy=false;
+const types={visual:'Визуальное сходство',text:'Соответствие тексту',color:'Цветовое сходство',emotion:'Эмоциональное сходство',multimodal:'Изображение и текст',cross_domain:'Фото ↔ живопись и графика'};
+const prompts={visual:'Какое изображение наиболее похоже на эталон по объектам и композиции?',text:'Какое изображение лучше всего соответствует данному текстовому описанию?',color:'Какое изображение наиболее близко к эталону по цветовой гамме?',emotion:'Какое изображение вызывает наиболее схожие с эталоном эмоции?',multimodal:'Какое изображение лучше всего соответствует эталону с учётом текстового уточнения?',cross_domain:'Какое изображение лучше передаёт тот же сюжет в другом виде искусства?'};
+const hints={visual:'Выбирайте неоднозначные варианты с похожими сюжетами, но разной композицией.',text:'Эталон не нужен: текст является запросом.',color:'Ищите похожую гамму при разных сюжетах.',emotion:'Используйте изображения вне WikiArt; близкие визуальные дубликаты тоже стоит исключить вручную.',multimodal:'Сочетайте эталон с английским уточнением.',cross_domain:'Эталон — фотография, варианты — живопись или графика; или наоборот.'};
+function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x}
+function showError(id,msg=''){$(id).textContent=msg;$(id).style.display=msg?'block':'none'}
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка сервера');return d}
+function img(item){const x=el('img');x.src=item.thumbnail;x.alt=item.title||item.image_id;x.loading='lazy';x.onerror=()=>{x.style.opacity='.25';x.alt='Изображение недоступно'};x.onclick=()=>{$('zoomImage').src=x.src;$('zoom').showModal()};return x}
+$('closeZoom').onclick=()=>$('zoom').close();
+function refreshType(){
+ const t=$('type').value;$('prompt').value=prompts[t];$('criterionHint').textContent=hints[t];$('textField').hidden=!['text','multimodal'].includes(t);
+ if(t==='text')reference=null;
+ $('refTitle').hidden=t==='text';$('reference').hidden=t==='text';renderSelection();renderResults();
+}
+$('type').onchange=refreshType;
+function select(item,asReference){
+ showError('editError');
+ if(asReference){if($('type').value==='text')return;options=options.filter(x=>x.image_id!==item.image_id);reference=item}
+ else{if(reference?.image_id===item.image_id){showError('editError','Эталон не может быть вариантом ответа.');return}if(options.some(x=>x.image_id===item.image_id)){options=options.filter(x=>x.image_id!==item.image_id)}else if(options.length<4)options.push(item);else{showError('editError','Уже выбрано четыре варианта.');return}}
+ renderSelection();renderResults();
+}
+function renderSelection(){
+ $('reference').replaceChildren();$('options').replaceChildren();$('optionCount').textContent=options.length+'/4';
+ const row=(item,tag,callback)=>{const n=el('div','selected-item'+(tag==='Эталон'?' reference':''));const info=el('div','info');info.append(el('div','tag',tag),el('div','',item.title||item.image_id),el('div','hint',item.source+' · '+item.image_type));const b=el('button','','×');b.onclick=callback;n.append(img(item),info,b);return n};
+ if(reference)$('reference').append(row(reference,'Эталон',()=>{reference=null;renderSelection();renderResults()}));else $('reference').append(el('p','hint','Нажмите «Эталон» на карточке.'));
+ options.forEach((v,i)=>$('options').append(row(v,String.fromCharCode(65+i),()=>{options.splice(i,1);renderSelection();renderResults()})));
+}
+function renderResults(){
+ $('results').replaceChildren();
+ for(const item of matches){const selected=reference?.image_id===item.image_id||options.some(x=>x.image_id===item.image_id),c=el('article','card'+(selected?' selected':''));
+ const frame=el('div','frame');frame.append(img(item));
+ const b=el('div','body');b.append(el('div','title',item.title||item.relative_path),el('div','meta',item.source+' · '+item.image_type+(item.author?' · '+item.author:'')),el('div','match',item.matched||''));
+ const rights=el('div','rights',item.license||item.license_url||'Лицензия не указана');
+ if(item.license_url&&/^https?:\/\//i.test(item.license_url)){const a=el('a','',' · права');a.href=item.license_url;a.target='_blank';a.rel='noopener noreferrer';rights.append(a)}b.append(rights);
+ const a=el('div','actions'),ref=el('button','',reference?.image_id===item.image_id?'✓ Эталон':'Эталон'),opt=el('button','',options.some(x=>x.image_id===item.image_id)?'✓ Вариант':'+ Вариант');
+ ref.disabled=$('type').value==='text';ref.onclick=()=>select(item,true);opt.onclick=()=>select(item,false);a.append(ref,opt);b.append(a);c.append(frame,b);$('results').append(c)}
+}
+async function search(at=0){
+ if(busy)return;busy=true;showError('searchError');$('searchBtn').disabled=true;$('next').disabled=true;$('prev').disabled=true;$('resultsLabel').textContent='Поиск по каталогу…';
+ try{const p=new URLSearchParams(searchParams);p.set('offset',at);const result=await api('/api/search?'+p);matches=result.results;offset=result.offset;nextOffset=result.next_offset;renderResults();$('empty').hidden=matches.length>0;$('empty').textContent='Ничего не найдено. Попробуйте поиск по части слов, другую тему или режим.';$('resultsLabel').textContent='Показано '+matches.length+' карточек · смещение '+offset+(result.terms?' · '+result.terms.join(result.match==='all'?' + ':' / '):'');$('prev').disabled=offset===0;$('next').disabled=nextOffset===null}
+ catch(e){showError('searchError',e.message);$('resultsLabel').textContent='Поиск не завершён'}finally{busy=false;$('searchBtn').disabled=false}
+}
+$('mode').onchange=()=>{$('relaxedWrap').hidden=$('mode').value!=='sentence'};
+$('searchForm').onsubmit=e=>{e.preventDefault();searchParams={q:$('q').value,mode:$('mode').value,source:$('source').value,kind:$('kind').value,public_domain:$('pd').checked?'true':'false',relaxed:$('relaxed').checked?'true':'false'};search(0)};
+$('prev').onclick=()=>search(Math.max(0,offset-36));$('next').onclick=()=>{if(nextOffset!==null)search(nextOffset)};
+function clearSelection(){reference=null;options=[];showError('editError');renderSelection();renderResults()}
+$('clear').onclick=clearSelection;
+function renderQuestions(){
+ $('draftCount').textContent=questions.length+' сохранённых заданий';$('questions').replaceChildren();$('freeze').disabled=!questions.length;
+ if(!questions.length)$('questions').append(el('p','hint','Черновик пока пуст.'));
+ const counts={};for(const [i,q] of questions.entries()){counts[q.type]=(counts[q.type]||0)+1;const n=el('div','question'),head=el('div','question-title');head.append(el('strong','',String(i+1)+'. '+types[q.type]));const b=el('button','','×');b.title='Удалить вопрос';b.onclick=async()=>{if(!confirm('Удалить этот вопрос из черновика?'))return;try{questions=(await api('/api/remove',{id:q.id})).questions;renderQuestions()}catch(e){showError('editError',e.message)}};head.append(b);n.append(head,el('p','',q.prompt));if(q.query_text)n.append(el('p','hint',q.query_text));const pictures=el('div','qimgs');if(q.reference)pictures.append(img(q.reference));q.options.forEach(o=>pictures.append(img(o)));n.append(pictures);$('questions').append(n)}
+ if(questions.length){const summary=el('p','hint',Object.entries(counts).map(([k,v])=>types[k]+': '+v).join(' · '));$('questions').prepend(summary)}
+}
+$('save').onclick=async()=>{showError('editError');$('save').disabled=true;try{const type=$('type').value;const q=await api('/api/save',{type,prompt:$('prompt').value,query_text:['text','multimodal'].includes(type)?$('queryText').value:'',reference:reference?.image_id||null,options:options.map(x=>x.image_id)});questions.push(q);renderQuestions();clearSelection()}catch(e){showError('editError',e.message)}finally{$('save').disabled=false}};
+$('freeze').onclick=async()=>{if(!confirm('Зафиксировать текущий набор как отдельный неизменяемый снимок? Не меняйте его после просмотра ответов моделей.'))return;try{const result=await api('/api/freeze',{});$('freezeMessage').textContent='Сохранено '+result.questions+' вопросов: '+result.filename+' · SHA-256 '+result.sha256}catch(e){showError('editError',e.message)}};
+async function init(){refreshType();$('source').value='coco2017';$('kind').value='photo';$('q').value='boat lake mountain';try{questions=(await api('/api/draft')).questions;renderQuestions();$('searchForm').requestSubmit()}catch(e){showError('editError',e.message)}}
+init();
+</script>
+</body>
+</html>
